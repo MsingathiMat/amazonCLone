@@ -1,0 +1,106 @@
+// ======================================
+// PRISMA SETUP
+// ======================================
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  
+}
+
+// ======================================
+// USER
+// ======================================
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String?
+  email     String   @unique
+  password  String
+  role      UserRole @default(CUSTOMER)
+
+  orders    Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ======================================
+// PRODUCT
+// ======================================
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  stock       Int
+  imageUrl    String?
+
+  categoryId  Int?
+  category    Category?   @relation(fields: [categoryId], references: [id])
+
+  orderItems  OrderItem[]
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+// ======================================
+// CATEGORY
+// ======================================
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+
+  products  Product[]
+
+  createdAt DateTime  @default(now())
+}
+
+// ======================================
+// ORDER
+// ======================================
+model Order {
+  id        Int         @id @default(autoincrement())
+  total     Float
+  status    OrderStatus @default(PENDING)
+
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id])
+
+  items     OrderItem[]
+
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+// ======================================
+// ORDER ITEM
+// ======================================
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  productId Int
+
+  quantity  Int
+  price     Float   // price at time of purchase
+
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+// ======================================
+// ENUMS
+// ======================================
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
